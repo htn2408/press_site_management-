@@ -1,0 +1,40 @@
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  theme: {
+    extend: {
+      colors: {
+        brand: "#c8102e",
+        paper: "#f6f5f0",
+        band: "#efeae1",
+        dark: "#1d1a17",
+        darkline: "#4a453e",
+        mmline: "#3a352e",
+        line: "#d9d6ce",
+
+        "cms-bg": "#f7f5f0",
+        "cms-sidebar": "#f2efe9",
+        "cms-surface": "#fdfcf9",
+        "cms-raised": "#edeae2",
+        "cms-ink": "#1c1917",
+        "cms-ink-2": "#57534e",
+        "cms-muted": "#78716c",
+        "cms-line": "rgba(28, 25, 23, 0.09)",
+        "cms-line-strong": "rgba(28, 25, 23, 0.18)",
+        "cms-accent": "#a91d22",
+        "cms-accent-hover": "#8c161b",
+        "cms-accent-soft": "rgba(169, 29, 34, 0.08)",
+        "cms-positive": "#157347",
+        "cms-warning": "#b45309",
+      },
+      fontFamily: {
+        sans: ["Arial", "Helvetica", "sans-serif"],
+        serif: ["Merriweather", "Times New Roman", "serif"],
+        lora: ["Lora", "Georgia", "serif"],
+        inter: ["Inter", "system-ui", "sans-serif"],
+        "source-serif": ['"Source Serif 4"', "Georgia", "serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+      },
+    },
+  },
+  plugins: [],
+};

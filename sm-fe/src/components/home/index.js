@@ -1,0 +1,15 @@
+export { default as HeroSlider } from "./HeroSlider.jsx";
+export { default as ChinhTriSection } from "./ChinhTriSection.jsx";
+export { default as VanHoaSection } from "./VanHoaSection.jsx";
+export { default as JournalPublishSection } from "./JournalPublishSection.jsx";
+export { default as MultimediaSection } from "./MultimediaSection.jsx";
+export { default as ShortVideoSection } from "./ShortVideoSection.jsx";
+export { default as TheThaoSection } from "./TheThaoSection.jsx";
+export { default as DuLichSection } from "./DuLichSection.jsx";
+export { default as VanMinhDoThiSection } from "./VanMinhDoThiSection.jsx";
+export { default as NgheThuatDocNhieuSection } from "./NgheThuatDocNhieuSection.jsx";
+export { default as ChuyenDeSection } from "./ChuyenDeSection.jsx";
+export { default as KinhTeSection } from "./KinhTeSection.jsx";
+export { default as GiaiTriSection } from "./GiaiTriSection.jsx";
+export { default as PrintPodcastSection } from "./PrintPodcastSection.jsx";
+export { default as PhapLuatBanDocSection } from "./PhapLuatBanDocSection.jsx";

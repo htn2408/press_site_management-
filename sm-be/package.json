@@ -1,0 +1,29 @@
+{
+  "name": "sm-be",
+  "version": "1.0.0",
+  "description": "Backend API (Node.js + Express + Prisma ORM + MySQL) cho CMS Tòa soạn Báo Văn Hóa",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:pull": "prisma db pull",
+    "db:generate": "prisma generate",
+    "db:seed": "node prisma/seed.js",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.0.0",
+    "sanitize-html": "^2.14.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}

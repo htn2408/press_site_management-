@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model article_notes {
+  id           String   @id @db.VarChar(36)
+  article_id   String   @db.VarChar(36)
+  author_id    String?  @db.VarChar(36)
+  author_name  String   @db.VarChar(120)
+  author_role  String   @db.VarChar(60)
+  is_editorial Boolean  @default(false)
+  content      String   @db.Text
+  created_at   DateTime @default(now()) @db.DateTime(0)
+  articles     articles @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_article_notes_article")
+  users        users?   @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "fk_article_notes_author")
+
+  @@index([author_id], map: "fk_article_notes_author")
+  @@index([article_id, created_at], map: "idx_article_notes_article")
+}
+
+model article_revisions {
+  id            String   @id @db.VarChar(36)
+  article_id    String   @db.VarChar(36)
+  version_no    Int
+  save_type     String   @default("manual") @db.VarChar(16)
+  saved_by      String?  @db.VarChar(36)
+  saved_by_name String   @db.VarChar(120)
+  word_count    Int      @default(0)
+  snapshot      Json
+  created_at    DateTime @default(now()) @db.DateTime(0)
+  articles      articles @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_article_revisions_article")
+  users         users?   @relation(fields: [saved_by], references: [id], onUpdate: NoAction, map: "fk_article_revisions_saved_by")
+
+  @@unique([article_id, version_no], map: "uq_article_revisions_ver")
+  @@index([saved_by], map: "fk_article_revisions_saved_by")
+  @@index([article_id, version_no(sort: Desc)], map: "idx_article_revisions_article")
+}
+
+model article_tags {
+  article_id String   @db.VarChar(36)
+  tag_id     String   @db.VarChar(36)
+  articles   articles @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_article_tags_article")
+  tags       tags     @relation(fields: [tag_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_article_tags_tag")
+
+  @@id([article_id, tag_id])
+  @@index([tag_id], map: "idx_article_tags_tag")
+}
+
+model articles {
+  id                                              String                  @id @db.VarChar(36)
+  status                                          String                  @default("draft") @db.VarChar(24)
+  version                                         Int                     @default(1)
+  priority                                        String                  @default("normal") @db.VarChar(16)
+  title                                           String                  @default("") @db.VarChar(300)
+  slug                                            String                  @unique(map: "slug") @db.VarChar(160)
+  sapo                                            String                  @db.Text
+  category_id                                     String?                 @db.VarChar(64)
+  sub_category_id                                 String?                 @db.VarChar(64)
+  author_id                                       String                  @db.VarChar(36)
+  pen_name                                        String                  @db.VarChar(120)
+  co_authors                                      String                  @default("") @db.VarChar(255)
+  cover_image                                     Json?
+  content_json                                    Json
+  content_html                                    String                  @db.LongText
+  seo                                             Json?
+  word_count                                      Int                     @default(0)
+  reading_minutes                                 Int                     @default(1) @db.SmallInt
+  placement                                       String                  @default("standard") @db.VarChar(24)
+  allow_comments                                  Boolean                 @default(true)
+  view_count                                      BigInt                  @default(0)
+  reviewed_by                                     String?                 @db.VarChar(36)
+  scheduled_at                                    DateTime?               @db.DateTime(0)
+  published_at                                    DateTime?               @db.DateTime(0)
+  created_at                                      DateTime                @default(now()) @db.DateTime(0)
+  updated_at                                      DateTime                @default(now()) @db.DateTime(0)
+  article_corrections                             article_corrections[]
+  article_edit_requests                           article_edit_requests[]
+  article_notes                                   article_notes[]
+  article_revisions                               article_revisions[]
+  article_tags                                    article_tags[]
+  users_articles_author_idTousers                 users                   @relation("articles_author_idTousers", fields: [author_id], references: [id], onUpdate: NoAction, map: "fk_articles_author")
+  categories_articles_category_idTocategories     categories?             @relation("articles_category_idTocategories", fields: [category_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_articles_category")
+  users_articles_reviewed_byTousers               users?                  @relation("articles_reviewed_byTousers", fields: [reviewed_by], references: [id], onUpdate: NoAction, map: "fk_articles_reviewer")
+  categories_articles_sub_category_idTocategories categories?             @relation("articles_sub_category_idTocategories", fields: [sub_category_id], references: [id], onUpdate: NoAction, map: "fk_articles_sub_category")
+  homepage_slots                                  homepage_slots[]
+
+  @@index([category_id], map: "fk_articles_category")
+  @@index([reviewed_by], map: "fk_articles_reviewer")
+  @@index([sub_category_id], map: "fk_articles_sub_category")
+  @@index([author_id, status, updated_at(sort: Desc)], map: "idx_articles_author_status")
+  @@index([status, category_id, published_at(sort: Desc)], map: "idx_articles_category_pub")
+  @@index([status, view_count(sort: Desc)], map: "idx_articles_most_read")
+  @@index([status, sub_category_id, published_at(sort: Desc)], map: "idx_articles_sub_cat_pub")
+}
+
+model categories {
+  id                                            String              @id @db.VarChar(64)
+  parent_id                                     String?             @db.VarChar(64)
+  name                                          String              @db.VarChar(120)
+  slug                                          String              @unique(map: "slug") @db.VarChar(140)
+  sort_order                                    Int                 @default(0)
+  is_active                                     Boolean             @default(true)
+  articles_articles_category_idTocategories     articles[]          @relation("articles_category_idTocategories")
+  articles_articles_sub_category_idTocategories articles[]          @relation("articles_sub_category_idTocategories")
+  categories                                    categories?         @relation("categoriesTocategories", fields: [parent_id], references: [id], onUpdate: NoAction, map: "fk_categories_parent")
+  other_categories                              categories[]        @relation("categoriesTocategories")
+  editor_categories                             editor_categories[]
+  homepage_slots                                homepage_slots[]
+
+  @@index([parent_id], map: "idx_categories_parent")
+}
+
+model media_assets {
+  id            String   @id @db.VarChar(36)
+  url           String   @db.Text
+  original_name String?  @db.VarChar(255)
+  mime_type     String?  @db.VarChar(80)
+  width         Int?
+  height        Int?
+  uploaded_by   String?  @db.VarChar(36)
+  created_at    DateTime @default(now()) @db.DateTime(0)
+  users         users?   @relation(fields: [uploaded_by], references: [id], onUpdate: NoAction, map: "fk_media_uploaded_by")
+
+  @@index([uploaded_by], map: "idx_media_uploaded_by")
+}
+
+model tags {
+  id           String         @id @db.VarChar(36)
+  name         String         @db.VarChar(80)
+  slug         String         @unique(map: "slug") @db.VarChar(100)
+  article_tags article_tags[]
+}
+
+model users {
+  id                                                              String                  @id @db.VarChar(36)
+  full_name                                                       String                  @db.VarChar(120)
+  pen_name                                                        String?                 @db.VarChar(120)
+  email                                                           String                  @unique(map: "email") @db.VarChar(180)
+  password_hash                                                   String?                 @db.VarChar(255)
+  role                                                            String                  @default("reporter") @db.VarChar(32)
+  is_active                                                       Boolean                 @default(true)
+  avatar_url                                                      String?                 @db.Text
+  created_at                                                      DateTime                @default(now()) @db.DateTime(0)
+  article_corrections                                             article_corrections[]
+  article_edit_requests_article_edit_requests_requested_byTousers article_edit_requests[] @relation("article_edit_requests_requested_byTousers")
+  article_edit_requests_article_edit_requests_resolved_byTousers  article_edit_requests[] @relation("article_edit_requests_resolved_byTousers")
+  article_notes                                                   article_notes[]
+  article_revisions                                               article_revisions[]
+  articles_articles_author_idTousers                              articles[]              @relation("articles_author_idTousers")
+  articles_articles_reviewed_byTousers                            articles[]              @relation("articles_reviewed_byTousers")
+  editor_categories                                               editor_categories[]
+  homepage_slots                                                  homepage_slots[]
+  media_assets                                                    media_assets[]
+}
+
+model article_corrections {
+  id              String   @id @db.VarChar(36)
+  article_id      String   @db.VarChar(36)
+  article_version Int
+  content         String   @db.Text
+  created_by      String?  @db.VarChar(36)
+  created_by_name String   @db.VarChar(120)
+  created_at      DateTime @default(now()) @db.DateTime(0)
+  articles        articles @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_article_corrections_article")
+  users           users?   @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_article_corrections_created_by")
+
+  @@index([created_by], map: "fk_article_corrections_created_by")
+  @@index([article_id, created_at(sort: Desc)], map: "idx_article_corrections_article")
+}
+
+model article_edit_requests {
+  id                                              String    @id @db.VarChar(36)
+  article_id                                      String    @db.VarChar(36)
+  article_status_at_request                       String    @db.VarChar(24)
+  requested_by                                    String?   @db.VarChar(36)
+  requested_by_name                               String    @db.VarChar(120)
+  reason                                          String    @db.Text
+  status                                          String    @default("open") @db.VarChar(24)
+  resolved_by                                     String?   @db.VarChar(36)
+  resolved_by_name                                String?   @db.VarChar(120)
+  resolution_note                                 String?   @db.Text
+  resolved_at                                     DateTime? @db.DateTime(0)
+  created_at                                      DateTime  @default(now()) @db.DateTime(0)
+  updated_at                                      DateTime  @default(now()) @db.DateTime(0)
+  articles                                        articles  @relation(fields: [article_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_edit_requests_article")
+  users_article_edit_requests_requested_byTousers users?    @relation("article_edit_requests_requested_byTousers", fields: [requested_by], references: [id], onUpdate: NoAction, map: "fk_edit_requests_requester")
+  users_article_edit_requests_resolved_byTousers  users?    @relation("article_edit_requests_resolved_byTousers", fields: [resolved_by], references: [id], onUpdate: NoAction, map: "fk_edit_requests_resolver")
+
+  @@index([requested_by], map: "fk_edit_requests_requester")
+  @@index([resolved_by], map: "fk_edit_requests_resolver")
+  @@index([article_id, created_at(sort: Desc)], map: "idx_edit_requests_article")
+  @@index([status, created_at(sort: Desc)], map: "idx_edit_requests_status")
+}
+
+model editor_categories {
+  user_id     String     @db.VarChar(36)
+  category_id String     @db.VarChar(64)
+  created_at  DateTime   @default(now()) @db.DateTime(0)
+  categories  categories @relation(fields: [category_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_editor_categories_category")
+  users       users      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_editor_categories_user")
+
+  @@id([user_id, category_id])
+  @@index([category_id], map: "idx_editor_categories_cat")
+}
+
+model homepage_slots {
+  slot_key    String      @id @db.VarChar(64)
+  section_id  String      @db.VarChar(64)
+  category_id String?     @db.VarChar(64)
+  article_id  String?     @db.VarChar(36)
+  updated_by  String?     @db.VarChar(36)
+  updated_at  DateTime    @default(now()) @db.DateTime(0)
+  articles    articles?   @relation(fields: [article_id], references: [id], onUpdate: NoAction, map: "fk_homepage_slots_article")
+  categories  categories? @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "fk_homepage_slots_category")
+  users       users?      @relation(fields: [updated_by], references: [id], onUpdate: NoAction, map: "fk_homepage_slots_updater")
+
+  @@index([category_id], map: "fk_homepage_slots_category")
+  @@index([updated_by], map: "fk_homepage_slots_updater")
+  @@index([article_id], map: "idx_homepage_slots_article")
+  @@index([section_id], map: "idx_homepage_slots_section")
+}
